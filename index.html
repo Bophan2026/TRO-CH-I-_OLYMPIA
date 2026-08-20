@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đường Lên Đỉnh Olympia - Chinh Phục Amoniac</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        olympia: {
+                            gold: '#ffd700',
+                            orange: '#ff6b00',
+                            blue: '#0055ff',
+                            darkblue: '#080d28',
+                            card: '#131b40',
+                            accent: '#00f0ff'
+                        }
+                    },
+                    fontFamily: {
+                        olympia: ['Orbitron', 'sans-serif'],
+                        body: ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #050814;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .gold-glow {
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.8), 0 0 25px rgba(255, 107, 0, 0.6);
+        }
+
+        .cyan-glow {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+        }
+
+        .olympia-card {
+            background: linear-gradient(135deg, rgba(19, 27, 64, 0.9) 0%, rgba(8, 13, 40, 0.95) 100%);
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 85, 255, 0.37);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-option {
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .btn-option:hover {
+            transform: translateY(-2px) scale(1.01);
+            border-color: #00f0ff;
+            background: rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .btn-option.selected-correct {
+            background: linear-gradient(90deg, #10b981, #059669) !important;
+            border-color: #34d399 !important;
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.8) !important;
+            color: #fff !important;
+        }
+
+        .btn-option.selected-wrong {
+            background: linear-gradient(90deg, #ef4444, #dc2626) !important;
+            border-color: #fca5a5 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.8) !important;
+            color: #fff !important;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.9); }
+        }
+
+        .pulse-olympia {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080d28;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0055ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <canvas id="bgCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- HEADER / OLYMPIA BAR -->
+    <header class="relative z-10 w-full bg-slate-900/80 border-b border-olympia-accent/30 backdrop-blur-md px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg border-2 border-yellow-100">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h1 class="font-olympia text-lg sm:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-100 uppercase">
+                        Đường Lên Đỉnh Olympia
+                    </h1>
+                    <p class="text-xs sm:text-sm text-cyan-300 font-medium">Chủ Đề Hóa Học: <span class="text-yellow-400 font-bold">AMONIAC (NH₃)</span></p>
+                </div>
+            </div>
+
+            <!-- Header Stats Controls -->
+            <div class="flex items-center gap-3 sm:gap-6 ml-auto">
+                <div class="flex items-center bg-slate-800/90 border border-amber-500/40 rounded-full px-4 py-1.5 shadow-inner">
+                    <i class="fa-solid fa-star text-amber-400 mr-2 text-lg"></i>
+                    <span class="text-xs text-gray-300 mr-2 hidden sm:inline">Điểm Số:</span>
+                    <span id="currentScoreText" class="font-olympia text-xl font-bold text-yellow-400">0.0</span>
+                    <span class="text-xs text-gray-400 ml-1">/ 10.0</span>
+                </div>
+
+                <!-- Sound Control Button -->
+                <button id="bgmToggleBtn" onclick="toggleBGM()" class="w-10 h-10 rounded-full bg-slate-800 border border-cyan-500/50 flex items-center justify-center text-cyan-400 hover:text-yellow-300 hover:border-yellow-400 transition-all">
+                    <i id="bgmIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="relative z-10 max-w-5xl mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
+
+        <!-- SCREEN 1: WELCOME / START SCREEN -->
+        <section id="welcomeScreen" class="olympia-card rounded-3xl p-6 sm:p-10 text-center max-w-3xl mx-auto w-full border-2 border-amber-500/40 my-auto">
+            <div class="inline-block p-4 rounded-full bg-yellow-500/10 border border-yellow-500/30 mb-4 animate-bounce">
+                <i class="fa-solid fa-crown text-5xl text-yellow-400 gold-glow"></i>
+            </div>
+            <h2 class="font-olympia text-2xl sm:text-4xl font-extrabold text-white mb-3">
+                CHINH PHỤC ĐỈNH OLYMPIA
+            </h2>
+            <p class="text-cyan-300 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                Thử thách kiến thức về bài học <strong class="text-yellow-300">AMONIAC (NH₃)</strong> & Muối Amoni. Chuẩn bị tinh thần và chinh phục tối đa 10.0 điểm!
+            </p>
+
+            <!-- Rules Box -->
+            <div class="bg-slate-900/80 rounded-2xl p-4 sm:p-6 text-left border border-slate-700/80 mb-8 space-y-3 text-sm text-gray-200">
+                <h3 class="font-olympia text-amber-400 font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-scroll"></i> LUẬT CHƠI:
+                </h3>
+                <ul class="list-disc list-inside space-y-2 text-slate-300">
+                    <li>Hệ thống chọn ngẫu nhiên <span class="text-yellow-300 font-bold">10 câu hỏi trắc nghiệm</span> nâng cao.</li>
+                    <li>Mỗi câu trả lời đúng mang lại <span class="text-emerald-400 font-bold">1.0 điểm</span>.</li>
+                    <li>Trả lời <span class="text-emerald-400 font-bold">ĐÚNG</span>: Hệ thống thông báo <strong class="text-emerald-400">EXACTLY</strong>.</li>
+                    <li>Trả lời <span class="text-red-400 font-bold">SAI</span>: Hệ thống thông báo <strong class="text-red-400">CHƯA CHÍNH XÁC</strong>.</li>
+                    <li><i class="fa-solid fa-rotate-right text-cyan-400 mr-1"></i> <strong class="text-cyan-300">Tính năng Ôn Luyện:</strong> Nếu trả lời sai, câu hỏi sẽ được tạm hoãn và xuất hiện lại ở cuối lượt cho đến khi bạn chinh phục thành công!</li>
+                </ul>
+            </div>
+
+            <!-- Start Game Button -->
+            <button onclick="startGame()" class="pulse-olympia w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 text-slate-950 font-olympia text-xl font-extrabold rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all">
+                <i class="fa-solid fa-play mr-2"></i> BẮT ĐẦU VƯỢT NÚI
+            </button>
+        </section>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN -->
+        <section id="gameScreen" class="hidden flex-col gap-6 w-full">
+            
+            <!-- Progress Tracker & Mountain Climb Visual -->
+            <div class="olympia-card rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="w-full md:w-1/3">
+                    <div class="flex justify-between items-center text-xs font-olympia mb-1.5">
+                        <span class="text-cyan-300">Tiến Trình Chinh Phục</span>
+                        <span id="progressText" class="text-yellow-400 font-bold">0 / 10 Câu</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-amber-400 transition-all duration-500 w-0"></div>
+                    </div>
+                </div>
+
+                <!-- Mountain Milestones Indicator -->
+                <div class="flex items-center justify-between gap-1 sm:gap-2 w-full md:w-2/3 overflow-x-auto py-1" id="questionDotsContainer">
+                    <!-- Dots generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Main Question & Options Card -->
+            <div class="olympia-card rounded-3xl p-6 sm:p-8 border-2 border-cyan-500/30 relative">
+                
+                <!-- Status Badge -->
+                <div class="flex justify-between items-center mb-4">
+                    <span id="questionBadge" class="bg-blue-600/40 text-cyan-300 border border-cyan-400/30 text-xs font-olympia font-bold px-3 py-1 rounded-full uppercase">
+                        Câu Hỏi <span id="currentQuestionNum">1</span>
+                    </span>
+                    <span id="retryIndicator" class="hidden bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-rotate-right animate-spin"></i> Trả lời lại
+                    </span>
+                </div>
+
+                <!-- Question Text -->
+                <h3 id="questionText" class="text-lg sm:text-2xl font-bold text-white mb-6 leading-relaxed">
+                    Nội dung câu hỏi đang tải...
+                </h3>
+
+                <!-- Options List -->
+                <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- Options inserted via JS -->
+                </div>
+
+                <!-- Feedback Banner (Exactly / Chưa Chính Xác) -->
+                <div id="feedbackBanner" class="hidden rounded-2xl p-4 text-center mb-4 transition-all animate-fade-in">
+                    <div id="feedbackIcon" class="text-3xl mb-1"></div>
+                    <div id="feedbackTitle" class="font-olympia text-2xl font-black tracking-wide"></div>
+                    <p id="feedbackExplanation" class="text-sm mt-2 text-slate-200 bg-slate-900/60 p-3 rounded-xl border border-slate-700/50 text-left"></p>
+                </div>
+
+                <!-- Next Question Action Button -->
+                <div class="flex justify-end">
+                    <button id="nextBtn" onclick="nextQuestion()" class="hidden px-8 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-olympia font-bold rounded-xl shadow-lg transition-all items-center gap-2">
+                        <span>Tiếp Tục</span> <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT & STUDENT FORM SCREEN -->
+        <section id="resultScreen" class="hidden my-auto w-full max-w-4xl mx-auto py-4">
+            <div class="olympia-card rounded-3xl p-6 sm:p-10 border-2 border-yellow-400/50 text-center relative overflow-hidden">
+                
+                <!-- Champion Trophy Banner -->
+                <div class="inline-block relative mb-4">
+                    <div class="absolute -inset-4 rounded-full bg-amber-500/20 blur-xl"></div>
+                    <i class="fa-solid fa-trophy text-6xl sm:text-7xl text-yellow-400 gold-glow relative z-10"></i>
+                </div>
+
+                <h2 class="font-olympia text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-100 uppercase mb-2">
+                    XIN CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH!
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base mb-6">Bạn đã leo lên đỉnh núi Olympia chủ đề Amoniac thành công!</p>
+
+                <!-- Final Score Summary Card -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-amber-500/30">
+                        <span class="text-xs text-gray-400 block font-olympia uppercase">Tổng Điểm</span>
+                        <span id="finalScore" class="font-olympia text-3xl font-black text-yellow-400">10.0</span>
+                        <span class="text-xs text-gray-400">/ 10.0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-cyan-500/30">
+                        <span class="text-xs text-gray-400 block font-olympia uppercase">Số Lần Thử</span>
+                        <span id="finalAttempts" class="font-olympia text-3xl font-black text-cyan-400">10</span>
+                        <span class="text-xs text-gray-400">lần chọn</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-emerald-500/30">
+                        <span class="text-xs text-gray-400 block font-olympia uppercase">Thời Gian</span>
+                        <span id="finalTime" class="font-olympia text-3xl font-black text-emerald-400">00:00</span>
+                        <span class="text-xs text-gray-400">phút:giây</span>
+                    </div>
+                </div>
+
+                <!-- STUDENT SUBMISSION FORM FOR TEACHER -->
+                <div class="bg-slate-900/90 rounded-2xl p-6 border border-slate-700 text-left max-w-2xl mx-auto">
+                    <h3 class="font-olympia text-amber-400 font-bold text-lg mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> MẪU NỘP BÀI TẬP CHO GIÁO VIÊN
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Vui lòng điền thông tin cá nhân để xuất báo cáo kết quả gửi thầy/cô giáo.</p>
+
+                    <form id="studentReportForm" onsubmit="submitStudentForm(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Họ Và Tên Học Sinh <span class="text-red-400">*</span></label>
+                                <input type="text" id="studentName" required placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-400 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Lớp Học <span class="text-red-400">*</span></label>
+                                <input type="text" id="studentClass" required placeholder="Ví dụ: 11A1" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-400 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Trường THPT / Trung Tâm</label>
+                            <input type="text" id="studentSchool" placeholder="Ví dụ: THPT Chuyên Nguyễn Trãi" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-400 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Ý Kiến / Cảm Nhận Của Học Sinh</label>
+                            <textarea id="studentNote" rows="2" placeholder="Gửi lời nhắn tới Giáo Viên Hóa Học..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-400 text-sm"></textarea>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button type="submit" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-olympia font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-copy"></i> Sao Chép Báo Cáo Gửi Zalo/Email
+                            </button>
+                            <button type="button" onclick="downloadCertificate()" class="bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-olympia font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-arrow-down"></i> Tải Báo Cáo (.txt)
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Alert message box -->
+                    <div id="formSuccessAlert" class="hidden mt-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-base"></i>
+                        <span id="alertMsg">Đã sao chép nội dung báo cáo! Bạn có thể dán (Paste) để gửi cho Giáo Viên.</span>
+                    </div>
+                </div>
+
+                <!-- Play Again Button -->
+                <div class="mt-8 flex justify-center">
+                    <button onclick="restartGame()" class="px-8 py-3 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/50 font-olympia font-bold rounded-xl transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Chơi Lại Lượt Mới
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 w-full py-3 bg-slate-950/80 border-t border-slate-800 text-center text-xs text-slate-400">
+        Đường Lên Đỉnh Olympia • Bài Học Hóa Học 11: Amoniac (NH₃) • Interactive Quiz Engine
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC & AUDIO ENGINE -->
+    <script>
+        // Question Data Bank (10 High Quality Chemistry Questions on NH3)
+        const rawQuestions = [
+            {
+                id: 1,
+                question: "Hình dạng hình học và liên kết trong phân tử Amoniac (NH₃) có đặc điểm nào sau đây?",
+                options: [
+                    "A. Cấu trúc chóp tam giác, góc liên kết khoảng 107°, chứa 3 liên kết cộng hóa trị có cực",
+                    "B. Cấu trúc phẳng tam giác, góc liên kết 120°, chứa 3 liên kết ion",
+                    "C. Cấu trúc tứ diện đều, góc liên kết 109.5°, chứa 3 liên kết cho nhận",
+                    "D. Cấu trúc đường thẳng, góc liên kết 180°, chứa các liên kết phi cực"
+                ],
+                correct: 0,
+                explanation: "Phân tử NH₃ có cấu trúc chóp tam giác với nguyên tử N ở đỉnh. Trên N còn 1 cặp electron chưa liên kết, tạo lực đẩy làm góc H-N-H thu hẹp còn khoảng 107°."
+            },
+            {
+                id: 2,
+                question: "Tính chất vật lý nào sau đây KHÔNG ĐÚNG đối với khí Amoniac (NH₃)?",
+                options: [
+                    "A. Là khí không màu, mùi khai và xốc, nhẹ hơn không khí",
+                    "B. Nặng hơn không khí và rất ít tan trong nước",
+                    "C. Tan rất nhiều trong nước (1 lít H₂O hòa tan khoảng 800 lít NH₃ ở điều kiện thường)",
+                    "D. Dễ hóa lỏng ở nhiệt độ thường dưới áp suất cao"
+                ],
+                correct: 1,
+                explanation: "NH₃ có khối lượng mol là 17 g/mol, nhẹ hơn không khí (29 g/mol) và tan cực kỳ tốt trong nước nhờ khả năng tạo liên kết hiđro với nước."
+            },
+            {
+                id: 3,
+                question: "Dung dịch Amoniac (NH₃) trong nước làm quỳ tím và phenolphthalein chuyển sang màu gì?",
+                options: [
+                    "A. Quỳ tím hóa đỏ, phenolphthalein không màu",
+                    "B. Quỳ tím hóa xanh, phenolphthalein hóa hồng",
+                    "C. Quỳ tím hóa xanh, phenolphthalein không đổi màu",
+                    "D. Quỳ tím mất màu, phenolphthalein hóa xanh"
+                ],
+                correct: 1,
+                explanation: "Trong nước: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Sự tạo thành ion OH⁻ làm dung dịch có tính bazơ yếu, làm quỳ tím chuyển xanh và phenolphthalein chuyển hồng."
+            },
+            {
+                id: 4,
+                question: "Trong phản ứng: 4NH₃ + 5O₂ ⎯(Pt, t°)→ 4NO + 6H₂O, Amoniac (NH₃) thể hiện tính chất hóa học gì?",
+                options: [
+                    "A. Tính bazơ",
+                    "B. Tính axít",
+                    "C. Tính khử",
+                    "D. Tính oxi hóa"
+                ],
+                correct: 2,
+                explanation: "Số oxi hóa của Nitơ tăng từ -3 (trong NH₃) lên +2 (trong NO). NH₃ nhường electron nên đóng vai trò là chất khử."
+            },
+            {
+                id: 5,
+                question: "Khi cho khí NH₃ tiếp xúc với khí HCl sẽ xuất hiện hiện tượng 'khói trắng'. Công thức hóa học của 'khói trắng' đó là gì?",
+                options: [
+                    "A. NH₄NO₃",
+                    "B. NH₄Cl",
+                    "C. (NH₄)₂SO₄",
+                    "D. N₂O"
+                ],
+                correct: 1,
+                explanation: "Phản ứng: NH₃(khí) + HCl(khí) → NH₄Cl(rắn). Các tinh thể muối Amoni clorua (NH₄Cl) mịn dạng khói trắng lơ lửng trong không khí."
+            },
+            {
+                id: 6,
+                question: "Trong công nghiệp, khí Amoniac (NH₃) được tổng hợp trực tiếp từ N₂ và H₂ (Phản ứng Haber-Bosch) dưới điều kiện nào?",
+                options: [
+                    "A. Nhiệt độ thấp (~0°C), không cần xúc tác",
+                    "B. Nhiệt độ cao (~450 - 500°C), áp suất cao (200 - 300 atm), xúc tác Sắt (Fe)",
+                    "C. Đun nóng với dung dịch NaOH đặc",
+                    "D. Chiếu tia cực tím ở áp suất khí quyển"
+                ],
+                correct: 1,
+                explanation: "Phương trình Haber-Bosch: N₂ + 3H₂ ⇌ 2NH₃ (ΔH < 0). Cần nhiệt độ khoảng 450 - 500°C, áp suất 200 - 300 atm và xúc tác bột Sắt (Fe) xốp."
+            },
+            {
+                id: 7,
+                question: "Trong phòng thí nghiệm, khí NH₃ thường được điều chế bằng cách nào?",
+                options: [
+                    "A. Đun nóng dung dịch muối amoni với bazơ kiềm (ví dụ: NH₄Cl + Ca(OH)₂)",
+                    "B. Phân hủy nhiệt hoàn toàn HNO₃ đặc",
+                    "C. Cho Kim loại Cu tác dụng với HNO₃ loãng",
+                    "D. Cho N₂ tác dụng trực tiếp với H₂ ở nhiệt độ phòng"
+                ],
+                correct: 0,
+                explanation: "Trong phòng thí nghiệm: 2NH₄Cl + Ca(OH)₂ ⎯t°→ CaCl₂ + 2NH₃↑ + 2H₂O. Khí NH₃ thu được bằng phương pháp đẩy không khí (úp bình)."
+            },
+            {
+                id: 8,
+                question: "Phương pháp nào sau đây giúp nhận biết ion Amoni (NH₄⁺) trong dung dịch?",
+                options: [
+                    "A. Cho tác dụng với dung dịch AgNO₃ sinh ra kết tủa trắng",
+                    "B. Cho tác dụng với dung dịch BaCl₂ sinh ra kết tủa trắng",
+                    "C. Đun nóng với dung dịch kiềm (NaOH/KOH) sinh ra khí mùi khai làm xanh quỳ tím ẩm",
+                    "D. Cho tác dụng với dung dịch HCl sinh ra bọt khí không mùi"
+                ],
+                correct: 2,
+                explanation: "Phản ứng đặc trưng nhận biết ion NH₄⁺: NH₄⁺ + OH⁻ ⎯t°→ NH₃↑ + H₂O. Khí NH₃ có mùi khai thoát ra và làm xanh giấy quỳ tím ẩm."
+            },
+            {
+                id: 9,
+                question: "Nhiệt phân hoàn toàn muối Amoni cacbonat (NH₄)₂CO₃ sinh ra các sản phẩm nào?",
+                options: [
+                    "A. NH₃, CO₂ và H₂O",
+                    "B. N₂O và H₂O",
+                    "C. NH₃ và HNO₃",
+                    "D. N₂ và H₂"
+                ],
+                correct: 0,
+                explanation: "(NH₄)₂CO₃ ⎯t°→ 2NH₃↑ + CO₂↑ + H₂O. Muối amoni chứa gốc axít không có tính oxi hóa khi đun nóng sẽ phân hủy giải phóng khí NH₃."
+            },
+            {
+                id: 10,
+                question: "Ứng dụng quan trọng nào sau đây KHÔNG PHẢI của Amoniac (NH₃)?",
+                options: [
+                    "A. Sản xuất phân bón hóa học (Ure, Amoni nitrat, Amoni sunfat)",
+                    "B. Sản xuất Axit Nitric (HNO₃)",
+                    "C. Làm chất làm lạnh trong các hệ thống lạnh công nghiệp",
+                    "D. Bơm vào bóng bay thay thế cho khí Heli để cất cánh"
+                ],
+                correct: 3,
+                explanation: "NH₃ không được dùng bơm bóng bay vì có mùi khai độc hại và độ bay lên không bằng H₂/He. Các ứng dụng chính của NH₃ là sản xuất phân bón, HNO₃ và chất làm lạnh."
+            }
+        ];
+
+        let gameQueue = [];
+        let currentQueueIndex = 0;
+        let score = 0.0;
+        let attemptsCount = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let soundEnabled = true;
+        let isAnswerLocked = false;
+
+        // Web Audio Synthesizer Context for background effects and tones
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Sound Generator Functions
+        function playTone(freq, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) { console.log('Audio init error', e); }
+        }
+
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            playTone(523.25, 0.1, 'triangle'); // C5
+            setTimeout(() => playTone(659.25, 0.1, 'triangle'), 100); // E5
+            setTimeout(() => playTone(783.99, 0.15, 'triangle'), 200); // G5
+            setTimeout(() => playTone(1046.50, 0.3, 'triangle'), 350); // C6
+        }
+
+        function playWrongSound() {
+            if (!soundEnabled) return;
+            playTone(220, 0.15, 'sawtooth');
+            setTimeout(() => playTone(185, 0.25, 'sawtooth'), 150);
+        }
+
+        // Voice Speech Synthesis (EXACTLY & CHƯA CHÍNH XÁC)
+        function speakText(text, lang = 'vi-VN') {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel(); // Cancel previous speech
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1;
+
+            if (text === "EXACTLY") {
+                utterance.lang = 'en-US';
+            } else {
+                utterance.lang = lang;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleBGM() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('bgmIcon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playTone(440, 0.1);
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startGame() {
+            getAudioContext();
+            
+            // Randomly select and shuffle questions
+            gameQueue = shuffleArray(rawQuestions).map(q => ({
+                ...q,
+                isRetry: false,
+                answeredCorrectly: false
+            }));
+
+            currentQueueIndex = 0;
+            score = 0.0;
+            attemptsCount = 0;
+            timerSeconds = 0;
+            isAnswerLocked = false;
+
+            document.getElementById('currentScoreText').innerText = '0.0';
+            
+            // Switch screen
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('flex');
+
+            // Start timer
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+            }, 1000);
+
+            renderQuestionDots();
+            loadCurrentQuestion();
+        }
+
+        function renderQuestionDots() {
+            const container = document.getElementById('questionDotsContainer');
+            container.innerHTML = '';
+            
+            // Total master target is 10
+            for (let i = 0; i < 10; i++) {
+                const dot = document.createElement('div');
+                dot.id = `dot-${i}`;
+                dot.className = `flex-1 min-w-[24px] h-8 rounded-lg border flex items-center justify-center font-olympia text-xs font-bold transition-all bg-slate-900 border-slate-700 text-slate-500`;
+                dot.innerText = i + 1;
+                container.appendChild(dot);
+            }
+        }
+
+        function updateProgressUI() {
+            const completedCount = rawQuestions.length - gameQueue.filter(q => !q.answeredCorrectly).length;
+            const percent = (completedCount / 10) * 100;
+            
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('progressText').innerText = `${completedCount} / 10 Câu`;
+
+            for (let i = 0; i < 10; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (!dot) continue;
+
+                if (i < completedCount) {
+                    dot.className = 'flex-1 min-w-[24px] h-8 rounded-lg border flex items-center justify-center font-olympia text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-sm';
+                } else if (i === completedCount) {
+                    dot.className = 'flex-1 min-w-[24px] h-8 rounded-lg border flex items-center justify-center font-olympia text-xs font-bold bg-amber-500/30 border-amber-400 text-yellow-300 animate-pulse';
+                } else {
+                    dot.className = 'flex-1 min-w-[24px] h-8 rounded-lg border flex items-center justify-center font-olympia text-xs font-bold bg-slate-900 border-slate-700 text-slate-500';
+                }
+            }
+        }
+
+        function loadCurrentQuestion() {
+            isAnswerLocked = false;
+            const q = gameQueue[currentQueueIndex];
+
+            // Hide feedback & next button
+            document.getElementById('feedbackBanner').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            // Render current question number & retry state
+            const completedCount = rawQuestions.length - gameQueue.filter(item => !item.answeredCorrectly).length;
+            document.getElementById('currentQuestionNum').innerText = completedCount + 1;
+
+            if (q.isRetry) {
+                document.getElementById('retryIndicator').classList.remove('hidden');
+            } else {
+                document.getElementById('retryIndicator').classList.add('hidden');
+            }
+
+            document.getElementById('questionText').innerText = q.question;
+
+            // Options
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full text-left p-4 rounded-2xl text-sm sm:text-base font-medium flex items-center justify-between text-slate-100';
+                btn.innerHTML = `<span>${optText}</span><i class="fa-regular fa-circle text-cyan-400/50 text-lg ml-2"></i>`;
+                btn.onclick = () => handleAnswer(index, btn);
+                container.appendChild(btn);
+            });
+
+            updateProgressUI();
+        }
+
+        function handleAnswer(selectedIndex, clickedBtn) {
+            if (isAnswerLocked) return;
+            isAnswerLocked = true;
+            attemptsCount++;
+
+            const q = gameQueue[currentQueueIndex];
+            const isCorrect = (selectedIndex === q.correct);
+
+            const optionsBtns = document.getElementById('optionsContainer').children;
+            const feedbackBanner = document.getElementById('feedbackBanner');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            feedbackBanner.classList.remove('hidden');
+
+            if (isCorrect) {
+                // Correct answer handling
+                clickedBtn.classList.add('selected-correct');
+                clickedBtn.querySelector('i').className = 'fa-solid fa-circle-check text-xl text-white';
+
+                playCorrectSound();
+                speakText("EXACTLY");
+
+                feedbackBanner.className = "rounded-2xl p-4 text-center mb-4 transition-all bg-emerald-950/80 border-2 border-emerald-500/80 text-emerald-300";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-4xl"></i>`;
+                feedbackTitle.innerText = "EXACTLY!";
+                feedbackTitle.className = "font-olympia text-2xl font-black text-emerald-300 cyan-glow";
+                feedbackExplanation.innerText = q.explanation;
+
+                q.answeredCorrectly = true;
+
+                // Award 1.0 point if it's the first time answered correctly
+                if (!q.isRetry) {
+                    score += 1.0;
+                } else {
+                    score += 1.0; // Standard 1.0 point for mastering
+                }
+
+                if (score > 10.0) score = 10.0;
+                document.getElementById('currentScoreText').innerText = score.toFixed(1);
+
+            } else {
+                // Incorrect answer handling
+                clickedBtn.classList.add('selected-wrong');
+                clickedBtn.querySelector('i').className = 'fa-solid fa-circle-xmark text-xl text-white';
+
+                // Highlight correct option
+                optionsBtns[q.correct].classList.add('selected-correct');
+
+                playWrongSound();
+                speakText("CHƯA CHÍNH XÁC");
+
+                feedbackBanner.className = "rounded-2xl p-4 text-center mb-4 transition-all bg-red-950/80 border-2 border-red-500/80 text-red-300";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-400 text-4xl"></i>`;
+                feedbackTitle.innerText = "CHƯA CHÍNH XÁC!";
+                feedbackTitle.className = "font-olympia text-2xl font-black text-red-300";
+                feedbackExplanation.innerText = `Giải thích: ${q.explanation}`;
+
+                // Push this question back to the end of queue for review loop
+                gameQueue.push({
+                    ...q,
+                    isRetry: true,
+                    answeredCorrectly: false
+                });
+            }
+
+            updateProgressUI();
+
+            // Show Next Button
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.classList.add('flex');
+        }
+
+        function nextQuestion() {
+            currentQueueIndex++;
+
+            // Check if there are unmastered questions in queue
+            while (currentQueueIndex < gameQueue.length && gameQueue[currentQueueIndex].answeredCorrectly) {
+                currentQueueIndex++;
+            }
+
+            if (currentQueueIndex < gameQueue.length) {
+                loadCurrentQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Hide gameplay, show result
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('flex');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            // Format stats
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            
+            document.getElementById('finalScore').innerText = score.toFixed(1);
+            document.getElementById('finalAttempts').innerText = attemptsCount;
+            document.getElementById('finalTime').innerText = `${mins}:${secs}`;
+
+            // Trigger confetti
+            try {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            } catch(e) {}
+        }
+
+        function submitStudentForm(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('studentName').value.trim();
+            const sClass = document.getElementById('studentClass').value.trim();
+            const school = document.getElementById('studentSchool').value.trim() || 'THPT';
+            const note = document.getElementById('studentNote').value.trim() || 'Không';
+
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+
+            const reportText = 
+`=== BÁO CÁO KẾT QUẢ CÂU HỎI OLYMPIA: AMONIAC (NH3) ===
+- Họ và Tên: ${name}
+- Lớp: ${sClass} | Trường: ${school}
+- Điểm Số Đạt Được: ${score.toFixed(1)} / 10.0
+- Tổng Số Lần Chọn Đáp Án: ${attemptsCount}
+- Thời Gian Hoàn Thành: ${mins}:${secs}
+- Nhận xét / Lời nhắn: ${note}
+- Thời gian nộp: ${new Date().toLocaleString('vi-VN')}
+===================================================`;
+
+            // Copy to clipboard
+            const dummy = document.createElement('textarea');
+            document.body.appendChild(dummy);
+            dummy.value = reportText;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+
+            const alertBox = document.getElementById('formSuccessAlert');
+            alertBox.classList.remove('hidden');
+            document.getElementById('alertMsg').innerText = `Đã sao chép báo cáo của học sinh ${name} (${sClass})! Hãy dán (Ctrl+V) để gửi cho Giáo Viên qua Zalo / Facebook / Email.`;
+
+            setTimeout(() => {
+                alertBox.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function downloadCertificate() {
+            const name = document.getElementById('studentName').value.trim() || 'Hoc_Sinh';
+            const sClass = document.getElementById('studentClass').value.trim() || 'Lop';
+            const school = document.getElementById('studentSchool').value.trim() || 'THPT';
+            const note = document.getElementById('studentNote').value.trim() || 'Không';
+
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+
+            const reportText = 
+`===================================================
+ĐƯỜNG LÊN ĐỈNH OLYMPIA - BÁO CÁO KẾT QUẢ CHỦ ĐỀ AMONIAC
+===================================================
+Họ và Tên Học Sinh: ${name}
+Lớp: ${sClass}
+Trường: ${school}
+
+KẾT QUẢ THI ĐẤU:
+- Điểm Số: ${score.toFixed(1)} / 10.0 điểm
+- Lần Chọn Đáp Án: ${attemptsCount}
+- Thời Gian: ${mins} phút ${secs} giây
+- Lời Nhắn: ${note}
+- Ngày Xuất Báo Cáo: ${new Date().toLocaleString('vi-VN')}
+===================================================`;
+
+            const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Olympia_Amoniac_${name.replace(/\s+/g, '_')}_${sClass}.txt`;
+            link.click();
+        }
+
+        function restartGame() {
+            document.getElementById('studentReportForm').reset();
+            document.getElementById('formSuccessAlert').classList.add('hidden');
+            startGame();
+        }
+
+        function initBackgroundCanvas() {
+            const canvas = document.getElementById('bgCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const stars = Array.from({ length: 65 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Dark background gradient
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#050814');
+                grad.addColorStop(1, '#0c122c');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Floating stars / chemical particles
+                stars.forEach(p => {
+                    p.alpha += p.speed;
+                    if (p.alpha > 1 || p.alpha < 0) p.speed = -p.speed;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 240, 255, ${Math.abs(p.alpha) * 0.6})`;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#00f0ff';
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.onload = function() {
+            initBackgroundCanvas();
+        };
+    </script>
+</body>
+</html>
